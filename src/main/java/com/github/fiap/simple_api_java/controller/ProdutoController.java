@@ -2,6 +2,7 @@ package com.github.fiap.simple_api_java.controller;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.github.fiap.simple_api_java.dto.ProdutoCreateDto;
 import com.github.fiap.simple_api_java.dto.ProdutoResponseDto;
@@ -25,10 +27,9 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class ProdutoController {
     private final ProdutoService produtoService;
-    
+
     @GetMapping
     public ResponseEntity<List<ProdutoResponseDto>> list() {
-
         List<ProdutoResponseDto> responseDtos = produtoService.list()
             .stream()
             .map(produto -> new ProdutoResponseDto().toDto(produto))
@@ -38,13 +39,12 @@ public class ProdutoController {
 
     @GetMapping("{id}")
     public ResponseEntity<ProdutoResponseDto> findById(@PathVariable Long id) {
-        
         ProdutoResponseDto responseDto = produtoService
-                .findById(id)
-                .map(produto -> new ProdutoResponseDto().toDto(produto))
-                .orElseThrow(() -> new RuntimeException("Erro"));
-        
-                return ResponseEntity.ok().body(responseDto);
+            .findById(id)
+            .map(produto -> new ProdutoResponseDto().toDto(produto))
+            .orElseThrow(() -> produtoNaoEncontrado(id));
+
+        return ResponseEntity.ok().body(responseDto);
     }
 
     @PostMapping
@@ -57,24 +57,29 @@ public class ProdutoController {
 
     @PutMapping("{id}")
     public ResponseEntity<ProdutoResponseDto> update(@PathVariable Long id, @RequestBody ProdutoUpdateDto requestDto) {
-        if (! produtoService.existsById(id)) {
-            new RuntimeException("Erro");
+        if (!produtoService.existsById(id)) {
+            throw produtoNaoEncontrado(id);
         }
 
-        Produto produto = produtoService.saveOrUpdate(requestDto.toModel());
+        Produto produto = requestDto.toModel();
+        produto.setId(id);
+        produto = produtoService.saveOrUpdate(produto);
 
         ProdutoResponseDto responseDto = new ProdutoResponseDto().toDto(produto);
         return ResponseEntity.ok().body(responseDto);
     }
 
     @DeleteMapping("{id}")
-    public ResponseEntity<?> update(@PathVariable Long id) {
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
         if (!produtoService.existsById(id)) {
-            new RuntimeException("Erro");
+            throw produtoNaoEncontrado(id);
         }
-        
+
         produtoService.delete(id);
         return ResponseEntity.ok().build();
     }
 
+    private ResponseStatusException produtoNaoEncontrado(Long id) {
+        return new ResponseStatusException(HttpStatus.NOT_FOUND, "Produto não encontrado: " + id);
+    }
 }
