@@ -42,7 +42,7 @@ Exemplo de corpo para criar ou atualizar:
 docker compose up --build
 ```
 
-A API sobe em http://localhost:8080.
+A API sobe em http://localhost:8080. O Docker Compose aguarda o MySQL ficar pronto antes de iniciar a aplicação.
 
 ## Testes unitários (validação)
 
