@@ -57,3 +57,15 @@ No Windows (PowerShell), use `.\mvnw.cmd test`. É necessário ter a variável `
 http://localhost:8080/swagger-ui/index.html
 
 ![Swagger UI](/assets/images/swagger.png)
+
+## Origem do projeto
+
+Projeto criado a partir de um código base fornecido em atividade da FIAP. O histórico de commits preserva os autores originais.
+
+Alterações feitas por mim:
+
+- Correção do tratamento de erro: `GET`, `PUT` e `DELETE` agora respondem `404` quando o produto não existe (antes o `throw` não era executado).
+- Correção do `PUT`, que passa a atualizar o produto do `id` informado na URL.
+- Testes de controller com JUnit, Mockito e MockMvc.
+- `healthcheck` do MySQL no Docker Compose, para a API só iniciar depois que o banco estiver pronto.
+- Reescrita do README.
